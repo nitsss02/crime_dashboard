@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Karnataka State Police — AI Crime Analytics &amp; Visualization Platform</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 90,18 90,52 50,96 10,52 10,18' fill='%230a1420' stroke='%23d4a017' stroke-width='5'/%3E%3Ctext x='50' y='60' text-anchor='middle' font-family='Arial' font-weight='700' font-size='30' fill='%23d4a017'%3EKSP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ============ ACCESS GATE ============ -->
+<div id="access-gate">
+  <div class="gate-card">
+    <svg class="gate-crest" viewBox="0 0 100 100">
+      <polygon points="50,4 90,18 90,52 50,96 10,52 10,18" fill="#8c1d2b" stroke="#d4a017" stroke-width="3"/>
+      <polygon points="50,14 80,25 80,50 50,84 20,50 20,25" fill="none" stroke="#d4a017" stroke-width="1.2"/>
+      <text x="50" y="58" text-anchor="middle" font-family="Rajdhani, sans-serif" font-weight="700" font-size="26" fill="#f3d98a">KSP</text>
+    </svg>
+    <div class="gate-title">KARNATAKA STATE POLICE</div>
+    <div class="gate-sub">AI CRIME ANALYTICS &amp; VISUALIZATION PLATFORM</div>
+    <div class="gate-warning">
+      RESTRICTED ACCESS — This system is for authorized law-enforcement personnel only.
+      All access is logged. Unauthorized use is prohibited.
+    </div>
+    <div class="gate-field">
+      <label>Officer ID</label>
+      <input type="text" id="gate-id" placeholder="e.g. KSP-04231" />
+    </div>
+    <div class="gate-field">
+      <label>Password</label>
+      <input type="password" id="gate-pass" placeholder="••••••••" />
+    </div>
+    <button class="gate-btn" id="gate-submit">SIGN IN TO COMMAND CONSOLE</button>
+    <div class="gate-note">DEMO MODE — any credentials will work · Datathon 2026 Prototype</div>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- ============ HEADER BAND ============ -->
+  <div class="header-band">
+    <div class="header-left">
+      <button class="hamburger" id="hamburger-btn"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6h18M3 12h18M3 18h18" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <svg class="crest-badge" viewBox="0 0 100 100">
+        <polygon points="50,4 90,18 90,52 50,96 10,52 10,18" fill="#0a1420" stroke="#d4a017" stroke-width="4"/>
+        <polygon points="50,14 80,25 80,50 50,84 20,50 20,25" fill="none" stroke="#d4a017" stroke-width="1.4"/>
+        <text x="50" y="58" text-anchor="middle" font-family="Rajdhani, sans-serif" font-weight="700" font-size="26" fill="#f3d98a">KSP</text>
+      </svg>
+      <div class="header-titles">
+        <div class="en">Crime Analytics &amp; Visualization Platform</div>
+        <div class="kn">ಕರ್ನಾಟಕ ರಾಜ್ಯ ಪೊಲೀಸ್ — ಅಪರಾಧ ವಿಶ್ಲೇಷಣೆ ವೇದಿಕೆ</div>
+      </div>
+      <div class="header-tag">DATATHON 2026 · CHALLENGE 02</div>
+    </div>
+    <div class="header-right">
+      <div class="bell-wrap">
+        <button class="header-btn" id="bell-btn">
+          <svg class="icon-sm" viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 0-5 5v3.4c0 .8-.3 1.6-.9 2.2L5 15h14l-1.1-1.4c-.6-.6-.9-1.4-.9-2.2V8a5 5 0 0 0-5-5z"/><path d="M9.5 18a2.5 2.5 0 0 0 5 0" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+          Alerts <span class="bell-count" id="bell-count">0</span>
+        </button>
+      </div>
+      <button class="header-btn" id="logout-btn">
+        <svg class="icon-sm" viewBox="0 0 24 24"><path d="M9 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ TICKER ============ -->
+  <div class="ticker-bar">
+    <div class="ticker-label">&#9679; LIVE FEED</div>
+    <div class="ticker-track" id="ticker-track"></div>
+  </div>
+
+  <div class="body-row">
+    <div class="sidebar-scrim" id="sidebar-scrim"></div>
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar">
+      <nav class="modules">
+        <div class="nav-item active" data-view="overview">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Command Overview
+        </div>
+        <div class="nav-item" data-view="hotspots">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8z"/><circle cx="12" cy="10" r="2.6" fill="var(--navy-panel)"/></svg>
+          Hotspot Map
+        </div>
+        <div class="nav-item" data-view="network">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="12" cy="18" r="2.6"/><path d="M8 7l7-1M8.5 8l3 8M15.5 8l-3 8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+          Network &amp; Registry
+        </div>
+        <div class="nav-item" data-view="risk">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 20V11M11 20V6M18 20v-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+          Risk Scoring
+        </div>
+        <div class="nav-item" data-view="trends">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2l10 18H2z"/><rect x="11" y="9" width="2" height="6" fill="var(--navy-panel)"/><rect x="11" y="16.5" width="2" height="2" fill="var(--navy-panel)"/></svg>
+          Trend Alerts
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        SIGNED IN AS<br/>
+        <span class="officer" id="officer-tag">DEMO OFFICER</span><br/>
+        DATA: SYNTHETIC / DEMO
+      </div>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <main class="main">
+      <div class="subtopbar">
+        <div>
+          <div class="view-title" id="view-title">Command Overview</div>
+          <div class="view-sub" id="view-sub">Statewide crime intelligence summary</div>
+        </div>
+        <div class="subtopbar-right">
+          <select id="district-select" class="district-select">
+            <option value="">All Districts</option>
+          </select>
+          <button class="export-btn" id="export-btn"><svg class="icon-xs" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> EXPORT REPORT</button>
+          <div class="sync-label"><span class="live-dot"></span> SYNC <span id="sync-time" style="font-family:var(--font-mono)"></span></div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="view active" id="view-overview"></div>
+        <div class="view" id="view-hotspots"></div>
+        <div class="view" id="view-network"></div>
+        <div class="view" id="view-risk"></div>
+        <div class="view" id="view-trends"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="toast-stack"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/d3/d3.min.js"></script>
+<script src="vendor/chartjs/chart.umd.js"></script>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
